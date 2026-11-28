@@ -8,6 +8,7 @@ Downloads NASA Black Marble yearly night-light tiles (VNP46A4, version 2.0) for
 | --- | --- |
 | `download_blackmarble.py` | Gets the 30 `.h5` files (3 tiles × 10 years) from NASA LAADS with your Earthdata token |
 | `process_blackmarble.py` | Builds one GeoTIFF per city per year (100 m), one time-enabled netCDF per city (500 m), and `ring_summary.csv` |
+| `make_led_chart.py` | Draws `outputs/LED_timing_check.png`: core vs suburb brightness per city with LED conversion windows |
 | `tests/smoke_test.py` | Offline self-test on fake tiles; no token or internet needed |
 | `config.py` | Cities, years, tiles, ring sizes and cell sizes, all in one place |
 
@@ -67,6 +68,7 @@ The download can be stopped and rerun; files already complete are skipped.
 
 ```powershell
 python process_blackmarble.py
+python make_led_chart.py          # optional: LED timing check chart
 ```
 
 Outputs, all in NAD 1983 Conus Albers (EPSG 5070), radiance in nW/cm²/sr, NoData = -9999:
