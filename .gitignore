@@ -1,0 +1,17 @@
+# Secrets: your Earthdata token lives here and must never be committed
+.env
+
+# Data and outputs are large; share them through the group folder, not git
+data/
+outputs/
+*.h5
+*.tif
+*.tif.aux.xml
+*.nc
+*.part
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
