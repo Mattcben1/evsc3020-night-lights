@@ -27,7 +27,21 @@ pip install -r requirements.txt
 python tests\smoke_test.py           # should end with ALL CHECKS PASSED
 ```
 
-On macOS or Linux use `python3 -m venv .venv` and `source .venv/bin/activate`.
+### Linux, WSL or macOS (bash/zsh)
+
+```bash
+cd ~
+git clone https://github.com/Mattcben1/evsc3020-night-lights.git
+cd evsc3020-night-lights
+python3 -m venv .venv               # if "ensurepip is not available": sudo apt install python3.12-venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python tests/smoke_test.py
+cp .env.example .env && nano .env   # paste the token, Ctrl+O, Enter, Ctrl+X
+```
+
+On WSL, ArcGIS Pro (Windows) reads your C: drive at `/mnt/c`. After processing, copy the
+results there: `mkdir -p /mnt/c/GIS/FinalProject && cp -r outputs /mnt/c/GIS/FinalProject/nightlights`.
 
 ## 2. Add your Earthdata token
 
