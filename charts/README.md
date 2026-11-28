@@ -8,8 +8,8 @@ so every figure looks like one project.
 | `01_metro_growth.png` | Metro population growth 2010–2020 | Introduction: why these four cities |
 | `02_ring_brightness_change.png` | Change in brightness by ring, 2012→2021 | Results: the core-vs-edge pattern |
 | `03_led_timing_check.png` | Core vs suburb brightness each year, with LED conversion windows | Results: LED timing check |
-| `04_study_area_maps.png` | Each city's rings (over 2021 night lights once the GeoTIFFs are added) | Methods: study areas; template for map layouts |
-| `05_brightness_change_maps.png` | Brightness change 2012→2021 (appears once the GeoTIFFs are added) | Results: where light rose and fell |
+| `04_study_area_maps.png` | Each city's rings over its 2021 night lights | Methods: study areas; template for map layouts |
+| `05_brightness_change_maps.png` | Where brightness rose (red) and fell (blue), 2012→2021 | Results: where light rose and fell |
 
 ## Map styling for ArcGIS Pro (to match the charts)
 

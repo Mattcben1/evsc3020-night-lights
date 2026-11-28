@@ -245,7 +245,7 @@ def ring_legend(fig, mono=False):
         labels = [RING_LABELS[r] for r in ["Core", "Suburb", "Outer"]]
     handles.append(Line2D([], [], marker="o", color=INK, lw=0, mec="white"))
     labels.append("City hall")
-    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.06, top(fig, 0.5)), ncol=4, frameon=False,
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.06, top(fig, 0.8)), ncol=4, frameon=False,
                fontsize=9.5, labelcolor=INK2)
 
 
@@ -262,6 +262,8 @@ def study_area_maps(layers):
     ring_legend(fig, mono=image is not None)
     if image is not None:
         bar = fig.colorbar(image, ax=axes, orientation="horizontal", fraction=0.035, pad=0.03, shrink=0.6)
+        bar.set_ticks([1, 3, 10, 30, 100])
+        bar.set_ticklabels(["1", "3", "10", "30", "100"])
         bar.set_label("2021 night brightness (nW/cm²/sr, log scale)", color=INK2)
         bar.ax.tick_params(colors=INK2)
         title = "Each city's rings over its 2021 night lights"
@@ -269,12 +271,12 @@ def study_area_maps(layers):
     else:
         title = "Study areas: three rings around each city hall, clipped to land"
         foot = "Rings: 0, 5, 20, 40 km from city hall, clipped to land (Census 1:500k state boundaries). EPSG 5070."
-    header(fig, title)
+    header(fig, title, "Rings at 5, 20 and 40 km from city hall, water removed")
     footer(fig, foot)
     if image is None:
-        fig.subplots_adjust(left=0.06, right=0.97, top=top(fig, 1.15), bottom=0.05, wspace=0.06, hspace=0.12)
+        fig.subplots_adjust(left=0.06, right=0.97, top=top(fig, 1.45), bottom=0.05, wspace=0.06, hspace=0.12)
     else:
-        fig.subplots_adjust(left=0.06, right=0.97, top=top(fig, 1.15), bottom=0.14, wspace=0.06, hspace=0.12)
+        fig.subplots_adjust(left=0.06, right=0.97, top=top(fig, 1.45), bottom=0.14, wspace=0.06, hspace=0.12)
     save(fig, "04_study_area_maps.png")
 
 
@@ -296,9 +298,10 @@ def change_maps(layers):
                        extend="both")
     bar.set_label("Change in brightness, 2012 to 2021 (nW/cm²/sr); blue = dimmer, red = brighter", color=INK2)
     bar.ax.tick_params(colors=INK2)
-    header(fig, "Where night brightness rose and fell, 2012 to 2021")
+    header(fig, "Downtowns mostly dimmed; brightening clustered at the suburban edges",
+           "Change in night brightness, 2012 to 2021")
     footer(fig, SOURCE_LIGHTS + " Changes beyond ±20 use the end colors.")
-    fig.subplots_adjust(left=0.06, right=0.97, top=top(fig, 1.15), bottom=0.14, wspace=0.06, hspace=0.12)
+    fig.subplots_adjust(left=0.06, right=0.97, top=top(fig, 1.45), bottom=0.14, wspace=0.06, hspace=0.12)
     save(fig, "05_brightness_change_maps.png")
 
 

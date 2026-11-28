@@ -36,7 +36,7 @@ charts/            reference figures for the write-up and for styling maps (see 
 data/
   boundaries/      Census state boundaries (shoreline-clipped), used as the land mask
   study_area/      city_halls.shp and rings_land.shp (EPSG 5070), ready for ArcGIS Pro
-  nightlights/     processed Black Marble: ring_summary.csv (+ GeoTIFFs / netCDF, see data/README.md)
+  nightlights/     processed Black Marble: 40 GeoTIFFs, 4 netCDF files, ring_summary.csv
   population/      your own NHGIS download goes here (not on GitHub; see data/population/README.md)
   landcover/       Annual NLCD downloads go here
 scripts/           Python that downloads, processes and charts the data
