@@ -1,9 +1,9 @@
 """Download NASA Black Marble yearly night lights (VNP46A4) for the study tiles.
 
 Usage (from the repo folder):
-    python download_blackmarble.py            # download whatever is missing
-    python download_blackmarble.py --dry-run  # only list what would be downloaded
-    python download_blackmarble.py --check    # only report which files are present
+    python scripts/download_blackmarble.py            # download whatever is missing
+    python scripts/download_blackmarble.py --dry-run  # only list what would be downloaded
+    python scripts/download_blackmarble.py --check    # only report which files are present
 
 Needs an Earthdata token in a .env file (see .env.example) or in the
 EARTHDATA_TOKEN environment variable. The token is sent only to NASA's
@@ -204,7 +204,7 @@ def main() -> None:
         missing = report()
         if missing:
             sys.exit("Some files are missing; run the script again to retry.")
-        print("All files downloaded. Next: python process_blackmarble.py")
+        print("All files downloaded. Next: python scripts/process_blackmarble.py")
 
 
 if __name__ == "__main__":

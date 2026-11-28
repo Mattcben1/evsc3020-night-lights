@@ -1,16 +1,16 @@
 """Turn the downloaded Black Marble .h5 tiles into files ArcGIS Pro can use.
 
 Usage (from the repo folder, after download_blackmarble.py):
-    python process_blackmarble.py
+    python scripts/process_blackmarble.py
 
 For each city (BOS, RIC, RAL, CHS) it writes, in EPSG 5070:
-    outputs/geotiff/Rad_<CITY>_<YEAR>.tif   one per year, 100 m cells (for Zonal Statistics)
-    outputs/netcdf/Rad_<CITY>.nc            all 10 years in one file, 500 m cells,
+    data/nightlights/geotiff/Rad_<CITY>_<YEAR>.tif   one per year, 100 m cells (for Zonal Statistics)
+    data/nightlights/netcdf/Rad_<CITY>.nc            all 10 years in one file, 500 m cells,
                                             variable "radiance" with a time dimension
                                             (for Make Multidimensional Raster Layer ->
                                             Create Space Time Cube -> Emerging Hot Spots)
 and one table for a first look at the LED timing check:
-    outputs/ring_summary.csv                mean radiance per city, year and ring
+    data/nightlights/ring_summary.csv                mean radiance per city, year and ring
                                             (simple circles around city hall)
 
 Radiance units: nW / cm^2 / sr. NoData is -9999.
@@ -303,14 +303,14 @@ def main() -> None:
     for code, stack in nc_stacks.items():
         path = config.NETCDF_DIR / f"Rad_{code}.nc"
         write_netcdf(path, code, years, stack, nc_transforms[code])
-        print(f"wrote {path.relative_to(config.REPO_DIR)}")
+        print(f"wrote {path}")
 
     summary_path = config.OUT_DIR / "ring_summary.csv"
     with open(summary_path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["City", "Year", "Ring", "MeanRadiance", "Cells100m"])
         writer.writerows(summary_rows)
-    print(f"wrote {summary_path.relative_to(config.REPO_DIR)}")
+    print(f"wrote {summary_path}")
     print(f"\nDone: {len(years)} years x {len(config.CITIES)} cities. Outputs are in {config.OUT_DIR}")
 
 

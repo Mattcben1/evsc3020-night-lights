@@ -21,7 +21,7 @@ from netCDF4 import Dataset
 from rasterio.warp import transform as warp_points
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "scripts"))
 
 import config  # noqa: E402
 

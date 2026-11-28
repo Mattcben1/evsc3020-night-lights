@@ -8,11 +8,19 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # Folders (relative to this repo). Data folders are git-ignored.
 # ---------------------------------------------------------------------------
-REPO_DIR = Path(__file__).resolve().parent
-RAW_DIR = REPO_DIR / "data" / "raw"            # downloaded .h5 files land here
-OUT_DIR = REPO_DIR / "outputs"                 # everything for ArcGIS Pro
+REPO_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = REPO_DIR / "data"
+RAW_DIR = DATA_DIR / "raw"                     # downloaded .h5 files (git-ignored, ~3.9 GB)
+OUT_DIR = DATA_DIR / "nightlights"             # processed night lights for ArcGIS Pro
 GEOTIFF_DIR = OUT_DIR / "geotiff"              # Rad_<CITY>_<YEAR>.tif (100 m)
 NETCDF_DIR = OUT_DIR / "netcdf"                # Rad_<CITY>.nc (500 m, all years)
+BOUNDARY_ZIP = DATA_DIR / "boundaries" / "cb_2020_us_state_500k.zip"
+STUDY_DIR = DATA_DIR / "study_area"            # city halls + land-clipped rings
+POP_DIR = DATA_DIR / "population"              # NHGIS extract (git-ignored; see README)
+CHARTS_DIR = REPO_DIR / "charts"
+
+# State FIPS codes for the four study states: MA, VA, NC, SC
+STATE_FIPS = {"25": "MA", "51": "VA", "37": "NC", "45": "SC"}
 
 # ---------------------------------------------------------------------------
 # NASA Black Marble yearly night lights (VNP46A4, collection 5200 = v2.0)

@@ -1,17 +1,31 @@
 # Secrets: your Earthdata token lives here and must never be committed
 .env
 
-# Data and outputs are large; share them through the group folder, not git
-data/
-outputs/
+# Raw NASA downloads are ~3.9 GB; rebuild them with scripts/download_blackmarble.py
+data/raw/
 *.h5
-*.tif
-*.tif.aux.xml
-*.nc
 *.part
+
+# NHGIS data may not be redistributed (IPUMS terms of use), and this repo is public.
+# Each person downloads their own extract into data/population/ (see data/README.md).
+data/population/*
+!data/population/README.md
+
+# GIS clutter
+*.tif.aux.xml
+*.aux.xml
+*.ovr
+*.lock
+
+# Old output folder from the first version of the scripts
+outputs/
 
 # Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Annual NLCD downloads are large; keep them local
+data/landcover/*
+!data/landcover/README.md

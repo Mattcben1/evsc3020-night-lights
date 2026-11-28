@@ -1,92 +1,82 @@
-# EVSC 3020 night lights: Black Marble download and processing
+# People or Pavement? Night lights and growth in four East Coast metros
 
-Downloads NASA Black Marble yearly night-light tiles (VNP46A4, version 2.0) for
-2012–2021 and turns them into files ArcGIS Pro can use for the
-"People or Pavement?" project: Boston, Richmond, Raleigh and Charleston.
+EVSC 3020 (GIS) final project · Eli Johnson, Matt Benson, Ryan Colavita, Isaac Lazo
 
-| Script | What it does |
+## The question
+
+As East Coast metros grow, does new night light follow **new residents** or **new development**?
+
+Satellite night lights are often used as a stand-in for urban growth. If the light tracks
+pavement more than people, lighting rules belong in land-development review, not only in
+downtowns. That matters for migrating birds too: the Atlantic seaboard is a major flyway.
+
+## How we answer it
+
+| Step | What we do |
 | --- | --- |
-| `download_blackmarble.py` | Gets the 30 `.h5` files (3 tiles × 10 years) from NASA LAADS with your Earthdata token |
-| `process_blackmarble.py` | Builds one GeoTIFF per city per year (100 m), one time-enabled netCDF per city (500 m), and `ring_summary.csv` |
-| `make_led_chart.py` | Draws `outputs/LED_timing_check.png`: core vs suburb brightness per city with LED conversion windows |
-| `tests/smoke_test.py` | Offline self-test on fake tiles; no token or internet needed |
-| `config.py` | Cities, years, tiles, ring sizes and cell sizes, all in one place |
+| **Cities** | Four metros on one coast that grew at very different rates (2010–2020): Boston 8.6%, Richmond 10.7%, Charleston 20.3%, Raleigh 25.1% |
+| **Zones** | Three rings around each city hall, clipped to land: Core 0–5 km, Suburb 5–20 km, Outer 20–40 km |
+| **Unit** | 2010 census tracts |
+| **Measures** | For each tract: change in night brightness 2012→2021 (NASA Black Marble), change in developed land 2012→2021 (Annual NLCD classes 22–24), change in population density 2010→2020 (Census via NHGIS) |
+| **Tests** | Correlate brightness change with each, by city and by ring; Emerging Hot Spot Analysis on the 10-year night-light series; an LED timing check |
 
-## 1. One-time setup (Windows PowerShell)
+## What we've found so far (preliminary, from the night-light data alone)
 
-Keep the repo **outside OneDrive** (for example `C:\GIS`).
+- **Downtowns dimmed in three of four cities** (Raleigh −15%, Richmond −9%, Boston −1%) while the fast-growing metros brightened at their edges (Raleigh and Charleston outer rings +5%).
+- **A 2015–16 dip shows up in every ring of every city**, rural edges included, so it is regional or comes from the satellite record, not just streetlights.
+- **No city shows a clear drop in the year its streetlights switched to LED.** The satellite misses some LED light, but that effect is smaller than the year-to-year swings.
+- So: treat **suburb and outer rings as the main test**, and read downtown results with the LED limitation in mind.
 
-```powershell
-cd C:\GIS
-git clone https://github.com/<your-username>/evsc3020-night-lights.git
-cd evsc3020-night-lights
+See [`charts/`](charts/) for the figures.
 
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1        # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-pip install -r requirements.txt
+## What's in this repo
 
-python tests\smoke_test.py           # should end with ALL CHECKS PASSED
+```
+charts/            reference figures for the write-up and for styling maps (see charts/README.md)
+data/
+  boundaries/      Census state boundaries (shoreline-clipped), used as the land mask
+  study_area/      city_halls.shp and rings_land.shp (EPSG 5070), ready for ArcGIS Pro
+  nightlights/     processed Black Marble: ring_summary.csv (+ GeoTIFFs / netCDF, see data/README.md)
+  population/      your own NHGIS download goes here (not on GitHub; see data/population/README.md)
+  landcover/       Annual NLCD downloads go here
+scripts/           Python that downloads, processes and charts the data
+tests/             offline self-test
 ```
 
-### Linux, WSL or macOS (bash/zsh)
+Full details of every file: [`data/README.md`](data/README.md).
+
+## Where to start, by role
+
+| Role | Start with | Then |
+| --- | --- | --- |
+| **Study area & maps** | `data/study_area/rings_land.shp` and `city_halls.shp` (already built and land-clipped) | Assign 2010 tracts to rings by centroid; build layouts using the styles in `charts/README.md` |
+| **Population** | Your NHGIS extract → `python scripts/build_population.py` | Join `pop_tracts_2010geo.csv` to the tracts on `GISJOIN`; compute density change |
+| **Land cover** | Annual NLCD 2012 and 2021 from the MRLC Viewer | Share of land in classes 22–24 per tract |
+| **Lights** | `data/nightlights/geotiff/Rad_<CITY>_<YEAR>.tif` | Zonal Statistics per tract; Emerging Hot Spot Analysis on `data/nightlights/netcdf/Rad_<CITY>.nc` |
+
+The step-by-step ArcGIS Pro guide is in the group's project doc (ask Matt for the link).
+
+## Rebuilding the data (only needed if something is missing)
 
 ```bash
-cd ~
-git clone https://github.com/Mattcben1/evsc3020-night-lights.git
-cd evsc3020-night-lights
-python3 -m venv .venv               # if "ensurepip is not available": sudo apt install python3.12-venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate     # Windows: py -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python tests/smoke_test.py
-cp .env.example .env && nano .env   # paste the token, Ctrl+O, Enter, Ctrl+X
+python tests/smoke_test.py                  # offline check, should end with ALL CHECKS PASSED
+
+cp .env.example .env                        # paste your Earthdata token into .env
+python scripts/download_blackmarble.py      # 30 files, ~3.9 GB, into data/raw/ (not on GitHub)
+python scripts/process_blackmarble.py       # -> data/nightlights/
+python scripts/make_study_area.py           # -> data/study_area/
+python scripts/build_population.py          # needs your NHGIS extract in data/population/
+python scripts/make_charts.py               # -> charts/
 ```
 
-On WSL, ArcGIS Pro (Windows) reads your C: drive at `/mnt/c`. After processing, copy the
-results there: `mkdir -p /mnt/c/GIS/FinalProject && cp -r outputs /mnt/c/GIS/FinalProject/nightlights`.
+On WSL, ArcGIS Pro can read the repo at `\\wsl$\Ubuntu\home\<you>\evsc3020-night-lights`, or copy
+`data/` to `C:\GIS\FinalProject`.
 
-## 2. Add your Earthdata token
+## Sources
 
-1. Log in at <https://urs.earthdata.nasa.gov> and choose **Generate Token**.
-2. Copy `.env.example` to `.env` (`copy .env.example .env` in PowerShell).
-3. Open `.env` and paste the token after `EARTHDATA_TOKEN=`.
-
-`.env` is listed in `.gitignore`, so the token never goes to GitHub. Tokens
-expire after a couple of months; generate a new one if downloads start failing
-with "Access denied".
-
-## 3. Download
-
-```powershell
-python download_blackmarble.py --dry-run   # lists the 30 files and their sizes
-python download_blackmarble.py             # downloads into data\raw\<year>\
-python download_blackmarble.py --check     # reports anything still missing
-```
-
-The download can be stopped and rerun; files already complete are skipped.
-
-## 4. Process
-
-```powershell
-python process_blackmarble.py
-python make_led_chart.py          # optional: LED timing check chart
-```
-
-Outputs, all in NAD 1983 Conus Albers (EPSG 5070), radiance in nW/cm²/sr, NoData = -9999:
-
-| File | Use in ArcGIS Pro |
-| --- | --- |
-| `outputs\geotiff\Rad_<CITY>_<YEAR>.tif` | Zonal Statistics as Table on `Study_Tracts` (2012 and 2021) |
-| `outputs\netcdf\Rad_<CITY>.nc` | Make Multidimensional Raster Layer (variable `radiance`) → Create Space Time Cube From Multidimensional Raster Layer → Emerging Hot Spot Analysis; also Zonal Statistics with *Process as multidimensional* for the LED check |
-| `outputs\ring_summary.csv` | Quick first look at yearly mean brightness by ring (simple circles around city hall, not land-clipped) |
-
-Copy the `outputs` folder into the group's project folder; it is git-ignored, so
-share it through the group drive rather than GitHub.
-
-## Notes
-
-- Layer used: `AllAngle_Composite_Snow_Free` (snow-free annual composite, all view angles).
-- Cells are resampled with nearest neighbour, so values are the satellite's own; the 100 m
-  GeoTIFFs simply split each ~460 m pixel into smaller cells.
-- Each city box is ±50 km around city hall, wider than the 40 km outer ring. ArcGIS Pro
-  trims to the real, land-clipped rings.
-- To change cities, years or ring sizes, edit `config.py` and rerun both scripts.
+- NASA Black Marble VNP46A4, version 2.0 (yearly night lights), LAADS DAAC: <https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4>
+- IPUMS NHGIS, University of Minnesota, www.nhgis.org (table CL8, total population standardized to 2010 geography)
+- U.S. Census Bureau, 2020 cartographic boundary file, states, 1:500,000
+- USGS Annual National Land Cover Database (NLCD), via the MRLC Viewer: <https://www.mrlc.gov/viewer/>
